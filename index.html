@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>NAUTILUS · 深海庆典</title>
+  <style>
+    /* ========== Design System — Cyberpunk Bright ========== */
+    :root {
+      --deep-blue: #0a1528;
+      --mid-blue: #0f1f40;
+      --neon-cyan: #00f0ff;
+      --neon-purple: #bc13fe;
+      --neon-pink: #ff2a6d;
+      --neon-amber: #ffae00;
+      --neon-cyan-dim: rgba(0, 240, 255, 0.15);
+      --neon-cyan-glow: rgba(0, 240, 255, 0.5);
+      --gold: #ffd700;
+      --gold-dim: rgba(255, 215, 0, 0.3);
+      --glass-bg: rgba(12, 28, 58, 0.55);
+      --glass-border: rgba(0, 240, 255, 0.25);
+      --text-primary: #f0f8ff;
+      --text-secondary: #a0c4e8;
+      --radius: 16px;
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--deep-blue);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* ========== Dive Animation — Discovery Realistic Style ========== */
+    .dive-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: linear-gradient(180deg, #5bc0de 0%, #2a7db5 20%, #134b7c 40%, #0a2e52 60%, #051830 80%, #020a14 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      transition: opacity 1.2s ease, transform 1.2s ease;
+      overflow: hidden;
+    }
+    .dive-screen.hide {
+      opacity: 0;
+      transform: translateY(-60px) scale(1.05);
+      pointer-events: none;
+    }
+
+    /* First-person mask vignette (diving goggles) */
+    .dive-screen::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, transparent 50%, rgba(0,5,18,0.6) 72%, rgba(0,2,10,0.92) 100%);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* Underwater light rays */
+    .dive-light-rays {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(100deg, transparent 30%, rgba(0,240,255,0.04) 38%, transparent 46%),
+        linear-gradient(95deg, transparent 55%, rgba(100,200,255,0.03) 62%, transparent 69%),
+        linear-gradient(105deg, transparent 70%, rgba(0,240,255,0.05) 77%, transparent 84%);
+      animation: rayShift 5s ease-in-out infinite alternate;
+      pointer-events: none;
+      z-index: 5;
+    }
+    @keyframes rayShift {
+      0% { opacity: 0.6; transform: translateX(-10px); }
+      100% { opacity: 1; transform: translateX(10px); }
+    }
+
+    /* Caustic water effect overlay */
+    .dive-caustics {
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.02' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.08'/%3E%3C/svg%3E");
+      opacity: 0.4;
+      animation: causticMove 8s linear infinite;
+      pointer-events: none;
+      z-index: 4;
+    }
+    @keyframes causticMove {
+      0% { transform: scale(1.5) translate(0, 0); }
+      50% { transform: scale(1.6) translate(-20px, -10px); }
+      100% { transform: scale(1.5) translate(0, 0); }
+    }
+
+    .dive-title {
+      font-family: Impact, 'Arial Black', 'Helvetica Neue', sans-serif;
+      font-size: clamp(2.8rem, 9vw, 6rem);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: #ffffff;
+      text-shadow: 0 2px 30px rgba(0,0,0,0.4), 0 0 60px rgba(0,240,255,0.25);
+      z-index: 20;
+      animation: titleReveal 1.5s ease-out;
+    }
+    .dive-sub {
+      font-family: Impact, 'Arial Black', sans-serif;
+      font-size: clamp(0.9rem, 2.5vw, 1.3rem);
+      color: rgba(0,240,255,0.85);
+      letter-spacing: 0.5em;
+      text-transform: uppercase;
+      margin-top: 12px;
+      z-index: 20;
+      animation: titleReveal 1.5s ease-out 0.3s both;
+    }
+    .dive-tagline {
+      font-size: clamp(0.7rem, 1.8vw, 0.95rem);
+      color: rgba(255,255,255,0.5);
+      letter-spacing: 0.35em;
+      margin-top: 18px;
+      z-index: 20;
+      animation: titleReveal 1.5s ease-out 0.6s both;
+    }
+
+    @keyframes titleReveal {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Bubbles */
+    .bubble {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, rgba(255,255,255,0.95), rgba(200,240,255,0.3) 50%, transparent 70%);
+      animation: rise linear forwards;
+      opacity: 0.7;
+      box-shadow: 0 0 6px rgba(255,255,255,0.3);
+    }
+    @keyframes rise {
+      0% { transform: translateY(100vh) scale(0.4) rotate(0deg); opacity: 0; }
+      12% { opacity: 0.7; }
+      88% { opacity: 0.5; }
+      100% { transform: translateY(-10vh) scale(1.3) rotate(180deg); opacity: 0; }
+    }
+
+    /* Fish */
+    .fish {
+      position: absolute;
+      width: 50px;
+      height: 18px;
+      background: linear-gradient(90deg, transparent, rgba(180,220,255,0.4), rgba(150,210,255,0.25), transparent);
+      border-radius: 50%;
+      animation: swim linear forwards;
+      filter: blur(0.5px);
+    }
+    .fish::after {
+      content: '';
+      position: absolute;
+      right: -8px;
+      top: 4px;
+      width: 0;
+      height: 0;
+      border-left: 12px solid rgba(160,210,255,0.3);
+      border-top: 5px solid transparent;
+      border-bottom: 5px solid transparent;
+    }
+    @keyframes swim {
+      0% { transform: translateX(-12vw); opacity: 0; }
+      12% { opacity: 1; }
+      88% { opacity: 1; }
+      100% { transform: translateX(112vw); opacity: 0; }
+    }
+
+    /* Depth HUD */
+    .depth-hud {
+      position: absolute;
+      right: 30px;
+      bottom: 50px;
+      z-index: 20;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.95rem;
+      color: var(--neon-cyan);
+      letter-spacing: 0.12em;
+      background: rgba(0, 10, 30, 0.4);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      padding: 10px 18px;
+      border-radius: 4px;
+      text-shadow: 0 0 10px rgba(0,240,255,0.4);
+      backdrop-filter: blur(4px);
+    }
+    .depth-hud::before {
+      content: 'DEPTH';
+      display: block;
+      font-size: 0.6rem;
+      color: rgba(0,240,255,0.6);
+      margin-bottom: 2px;
+      letter-spacing: 0.2em;
+    }
+
+    /* ========== Main Scene ========== */
+    .main-scene {
+      min-height: 100vh;
+      position: relative;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(0,240,255,0.1) 0%, transparent 55%),
+        radial-gradient(ellipse at 80% 80%, rgba(120,60,220,0.1) 0%, transparent 45%),
+        linear-gradient(180deg, #0c1e38 0%, #081425 50%, #040a14 100%);
+      padding: 56px 20px 90px;
+    }
+
+    .main-scene::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,240,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,240,255,0.025) 1px, transparent 1px);
+      background-size: 50px 50px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .scene-container {
+      position: relative;
+      z-index: 1;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .page-title {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+    .page-title h1 {
+      font-size: clamp(1.8rem, 5.5vw, 2.8rem);
+      font-weight: 300;
+      letter-spacing: 0.14em;
+      color: var(--text-primary);
+      text-shadow: 0 0 50px rgba(0,240,255,0.25), 0 0 100px rgba(188,19,254,0.1);
+      margin-bottom: 8px;
+    }
+    .page-title p {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      letter-spacing: 0.25em;
+    }
+
+    /* ========== Saloon Background ========== */
+    .saloon-bg {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background-image: url('./saloon-bg.png');
+      background-size: cover;
+      background-position: center;
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 0 80px rgba(0,240,255,0.1), inset 0 0 50px rgba(0,0,0,0.3);
+    }
+    .saloon-bg::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(8,18,36,0.2) 0%, rgba(8,18,36,0.35) 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ========== Hotspot Areas (Living Room) ========== */
+    .hotspot-area {
+      position: absolute;
+      cursor: pointer;
+      border-radius: 50%;
+      transition: var(--transition);
+      z-index: 1;
+    }
+    .hotspot-area::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 1.5px solid var(--neon-cyan-dim);
+      animation: pulse-ring 2.5s ease-out infinite;
+      opacity: 0.7;
+    }
+    .hotspot-area:hover::after {
+      border-color: var(--neon-cyan);
+      opacity: 1;
+      animation-duration: 1s;
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.75); opacity: 0.7; }
+      100% { transform: scale(1.7); opacity: 0; }
+    }
+
+    .hs-window { top: 8%; left: 35%; width: 30%; height: 35%; border-radius: 40%; }
+    .hs-painting { top: 22%; left: 5%; width: 14%; height: 22%; }
+    .hs-model { top: 38%; right: 7%; width: 15%; height: 22%; }
+    .hs-sofa { bottom: 12%; left: 28%; width: 44%; height: 22%; border-radius: 20px; }
+    .hs-table { bottom: 5%; left: 34%; width: 32%; height: 12%; border-radius: 10px; }
+    .hs-neon { top: 2%; left: 10%; width: 80%; height: 6%; border-radius: 6px; }
+
+    /* ========== Holographic Cake (Real Cake Image + Hologram FX) ========== */
+    .cake-section {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 5;
+    }
+
+    .holo-cake-wrap {
+      position: relative;
+      width: 130px;
+      height: 155px;
+      cursor: pointer;
+      perspective: 800px;
+    }
+
+    .holo-cake-inner {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      animation: float 5s ease-in-out infinite, spin 10s linear infinite;
+    }
+
+    .holo-cake-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      opacity: 0.5;
+      filter: drop-shadow(0 0 16px rgba(0,240,255,0.35)) saturate(0.8);
+      transition: var(--transition);
+    }
+    .holo-cake-wrap:hover .holo-cake-img {
+      opacity: 0.75;
+      filter: drop-shadow(0 0 30px rgba(0,240,255,0.55)) saturate(1);
+    }
+
+    /* Scan line on cake */
+    .holo-cake-scan {
+      position: absolute;
+      top: 0;
+      left: -15%;
+      right: -15%;
+      height: 1.5px;
+      background: rgba(0,240,255,0.5);
+      box-shadow: 0 0 10px rgba(0,240,255,0.6);
+      animation: scan 3s linear infinite;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    /* Light cone */
+    .light-cone {
+      position: absolute;
+      bottom: -30px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100px;
+      height: 50px;
+      background: radial-gradient(ellipse at center, rgba(0,240,255,0.08), transparent 70%);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotateY(0deg); }
+      50% { transform: translateY(-6px) rotateY(180deg); }
+    }
+    @keyframes spin {
+      from { transform: rotateY(0deg); }
+      to { transform: rotateY(360deg); }
+    }
+    @keyframes scan {
+      0% { top: 5%; opacity: 0; }
+      8% { opacity: 1; }
+      92% { opacity: 1; }
+      100% { top: 95%; opacity: 0; }
+    }
+
+    /* ========== Cabin Buttons ========== */
+    .cabin-bar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 32px;
+    }
+    .cabin-btn {
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      color: var(--text-secondary);
+      padding: 11px 24px;
+      border-radius: 100px;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: var(--transition);
+      letter-spacing: 0.06em;
+      font-family: inherit;
+    }
+    .cabin-btn:hover, .cabin-btn.active {
+      border-color: var(--neon-cyan);
+      color: var(--neon-cyan);
+      box-shadow: 0 0 24px rgba(0,240,255,0.2), inset 0 0 10px rgba(0,240,255,0.05);
+      background: rgba(0,240,255,0.08);
+    }
+
+    /* ========== Cabin Cards ========== */
+    .cabin-cards {
+      position: relative;
+      min-height: 220px;
+    }
+    .cabin-card {
+      display: none;
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      padding: 0;
+      overflow: hidden;
+      animation: cardIn 0.45s ease;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+    }
+    .cabin-card.active {
+      display: block;
+    }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .cabin-img-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      border-bottom: 1px solid var(--glass-border);
+    }
+    .cabin-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.7s ease;
+    }
+    .cabin-card:hover .cabin-img-wrap img {
+      transform: scale(1.04);
+    }
+
+    /* Hotspots on cabin images */
+    .cabin-hotspot {
+      position: absolute;
+      cursor: pointer;
+      border-radius: 50%;
+      z-index: 2;
+      transition: var(--transition);
+    }
+    .cabin-hotspot::after {
+      content: '';
+      position: absolute;
+      inset: -5px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(0,240,255,0.35);
+      animation: pulse-ring 2.5s ease-out infinite;
+    }
+    .cabin-hotspot:hover::after {
+      border-color: var(--neon-cyan);
+      animation-duration: 1s;
+    }
+
+    /* Engine hotspots */
+    .hs-e1 { bottom: 12%; left: 38%; width: 24%; height: 18%; }
+    .hs-e2 { top: 28%; right: 12%; width: 20%; height: 24%; }
+    .hs-e3 { top: 30%; left: 8%; width: 22%; height: 28%; }
+    /* Captain hotspots */
+    .hs-c1 { top: 12%; left: 4%; width: 28%; height: 42%; }
+    .hs-c2 { top: 48%; right: 8%; width: 32%; height: 28%; }
+    /* Library hotspot (bookshelf) */
+    .hs-l1 { top: 8%; left: 4%; width: 92%; height: 28%; }
+    /* Banquet hotspots */
+    .hs-b1 { bottom: 18%; left: 18%; width: 64%; height: 28%; }
+    .hs-b2 { top: 8%; left: 32%; width: 36%; height: 22%; }
+    .hs-b3 { bottom: 22%; left: 22%; width: 14%; height: 12%; }
+    .hs-b4 { bottom: 22%; right: 22%; width: 14%; height: 12%; }
+    .hs-b5 { top: 4%; left: 38%; width: 24%; height: 16%; }
+    /* Diving hotspots */
+    .hs-d1 { top: 15%; left: 8%; width: 28%; height: 55%; }
+    .hs-d2 { top: 18%; right: 8%; width: 32%; height: 52%; }
+    .hs-d3 { bottom: 8%; left: 32%; width: 36%; height: 22%; }
+    /* Observatory hotspots */
+    .hs-o1 { bottom: 12%; left: 8%; width: 32%; height: 28%; }
+    .hs-o2 { top: 48%; left: 38%; width: 24%; height: 22%; }
+    .hs-o3 { top: 4%; left: 18%; width: 64%; height: 48%; }
+
+    .cabin-card-body {
+      padding: 24px;
+    }
+    .cabin-card h3 {
+      font-size: 1.35rem;
+      font-weight: 500;
+      color: var(--neon-cyan);
+      margin-bottom: 10px;
+      letter-spacing: 0.08em;
+    }
+    .cabin-card p {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      line-height: 1.85;
+    }
+
+    /* Text hotspots */
+    .hs-text {
+      color: var(--neon-cyan);
+      cursor: pointer;
+      border-bottom: 1px dashed var(--neon-cyan-dim);
+      transition: var(--transition);
+    }
+    .hs-text:hover {
+      text-shadow: 0 0 10px var(--neon-cyan-glow);
+      border-bottom-color: var(--neon-cyan);
+    }
+
+    /* ========== Crystal Orb (Library) ========== */
+    .crystal-orb-wrap {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 64px;
+      height: 64px;
+      z-index: 5;
+      cursor: pointer;
+    }
+    .crystal-orb {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, rgba(200,240,255,0.9), rgba(0,240,255,0.4) 30%, rgba(120,60,220,0.3) 60%, rgba(0,240,255,0.15) 80%, transparent 90%);
+      box-shadow:
+        0 0 30px rgba(0,240,255,0.5),
+        0 0 60px rgba(188,19,254,0.25),
+        inset 0 0 20px rgba(255,255,255,0.3);
+      animation: orbFloat 3s ease-in-out infinite, orbGlow 4s ease-in-out infinite;
+      backdrop-filter: blur(2px);
+    }
+    .crystal-orb::after {
+      content: '';
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,240,255,0.25);
+      animation: pulse-ring 2.5s ease-out infinite;
+    }
+    @keyframes orbFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+    @keyframes orbGlow {
+      0%, 100% { box-shadow: 0 0 30px rgba(0,240,255,0.5), 0 0 60px rgba(188,19,254,0.25), inset 0 0 20px rgba(255,255,255,0.3); }
+      50% { box-shadow: 0 0 50px rgba(0,240,255,0.7), 0 0 90px rgba(188,19,254,0.4), inset 0 0 30px rgba(255,255,255,0.5); }
+    }
+
+    /* ========== Firework Show Layer ========== */
+    .firework-show {
+      position: fixed;
+      inset: 0;
+      z-index: 580;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: #020408;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+    .firework-show.show {
+      display: flex;
+      opacity: 1;
+    }
+    .firework-show img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      animation: fireworkExpand 3.5s ease-out forwards;
+    }
+    @keyframes fireworkExpand {
+      0% { transform: scale(0.7); opacity: 0; filter: brightness(3) saturate(1.5); }
+      25% { transform: scale(1.08); opacity: 1; filter: brightness(1.8) saturate(1.3); }
+      55% { transform: scale(1); opacity: 1; filter: brightness(1.1) saturate(1.1); }
+      85% { transform: scale(1.05); opacity: 0.8; filter: brightness(0.7); }
+      100% { transform: scale(1.15); opacity: 0; filter: brightness(0.3); }
+    }
+
+    /* ========== Modals ========== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      background: rgba(2, 6, 14, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    .modal-overlay.show {
+      display: flex;
+      opacity: 1;
+    }
+
+    .modal-content {
+      background: var(--glass-bg);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      max-width: 580px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 70px rgba(0,0,0,0.55), 0 0 50px rgba(0,240,255,0.12);
+      transform: scale(0.95);
+      transition: transform 0.35s ease;
+    }
+    .modal-overlay.show .modal-content {
+      transform: scale(1);
+    }
+
+    .modal-img-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1;
+      overflow: hidden;
+      border-radius: 24px 24px 0 0;
+    }
+    .modal-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .modal-img-caption {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 32px 24px 22px;
+      background: linear-gradient(transparent, rgba(4,10,20,0.95));
+    }
+    .modal-img-caption h4 {
+      font-size: 1.15rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      letter-spacing: 0.02em;
+    }
+    .modal-body {
+      padding: 26px;
+    }
+    .modal-body p {
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+      line-height: 1.8;
+      white-space: pre-line;
+    }
+    .modal-close {
+      display: block;
+      width: calc(100% - 52px);
+      margin: 0 26px 26px;
+      padding: 13px;
+      background: transparent;
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: var(--transition);
+      font-family: inherit;
+    }
+    .modal-close:hover {
+      border-color: var(--neon-cyan);
+      color: var(--neon-cyan);
+      background: rgba(0,240,255,0.06);
+    }
+
+    /* ========== Floating Text Layer ========== */
+    .float-text-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 600;
+      background: rgba(2, 6, 14, 0.92);
+      backdrop-filter: blur(12px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+    .float-text-overlay.show {
+      display: flex;
+      opacity: 1;
+    }
+    .float-text-box {
+      max-width: 700px;
+      width: 100%;
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      padding: 40px;
+      box-shadow: 0 24px 70px rgba(0,0,0,0.45), 0 0 40px rgba(0,240,255,0.08);
+      position: relative;
+      animation: textFadeIn 0.8s ease;
+    }
+    @keyframes textFadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .float-text-box p {
+      color: var(--text-primary);
+      font-size: 1.02rem;
+      line-height: 2.1;
+      text-align: justify;
+    }
+    .float-text-close {
+      position: absolute;
+      top: 14px;
+      right: 18px;
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 1.5rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .float-text-close:hover { color: var(--neon-cyan); }
+
+    /* ========== Toast ========== */
+    .toast-container {
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 700;
+      width: calc(100% - 32px);
+      max-width: 580px;
+      pointer-events: none;
+    }
+    .toast {
+      background: rgba(0, 0, 0, 0.9);
+      border: 1px solid var(--gold-dim);
+      border-radius: 14px;
+      padding: 18px 22px;
+      color: var(--text-primary);
+      font-size: 0.92rem;
+      line-height: 1.75;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.55), 0 0 24px rgba(255,215,0,0.1);
+      opacity: 0;
+      transform: translateY(24px);
+      transition: all 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+      margin-top: 10px;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ========== Responsive ========== */
+    @media (max-width: 640px) {
+      .main-scene { padding: 36px 16px 64px; }
+      .holo-cake-wrap { width: 90px; height: 105px; }
+      .cabin-btn { padding: 9px 16px; font-size: 0.84rem; }
+      .cabin-card-body { padding: 18px; }
+      .modal-content { border-radius: 20px; }
+      .float-text-box { padding: 26px; }
+      .float-text-box p { font-size: 0.92rem; line-height: 1.9; }
+      .crystal-orb-wrap { width: 50px; height: 50px; }
+      .depth-hud { right: 16px; bottom: 36px; font-size: 0.8rem; padding: 8px 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========== Dive Animation ========== -->
+  <div class="dive-screen" id="diveScreen">
+    <div class="dive-light-rays"></div>
+    <div class="dive-caustics"></div>
+    <div class="dive-title">Nautilus</div>
+    <div class="dive-sub">深海下潜</div>
+    <div class="depth-hud" id="depthHud">0 m</div>
+  </div>
+
+  <!-- ========== Main Scene ========== -->
+  <section class="main-scene" id="mainScene">
+    <div class="scene-container">
+      <div class="page-title">
+        <h1>鹦鹉螺号大客厅</h1>
+        <p>NAUTILUS SALOON</p>
+      </div>
+
+      <!-- Living Room Background with Hotspots -->
+      <div class="saloon-bg" id="saloonBg">
+        <div class="hotspot-area hs-window" data-text="我记得当时我在阳台上看着海湾，圆月当空，我想这海岸真漂亮，可悲的是，我们只是在最糟糕的情况下才会注意到它，那时几乎无法享受它，海岸、沙滩、星空，真漂亮。" title="巨大玻璃窗"></div>
+        <div class="hotspot-area hs-painting" data-text="鸟像云雀一样飞起来，变得越来越小，最终消失在天空中厚厚的灰色云层中。我的目光追随着她很久，除了无尽的灰色天空之外，我什么都看不到，灰得无法看透，灰得很和谐，难以理解。但皇冠上写的字很清晰，&quot;爱是永不止息&quot;。" title="艺术画框"></div>
+        <div class="hotspot-area hs-model" data-text="当一棵树被锯倒，致命伤口露向太阳，你可以在木桩的浅色截面上读到它所有的历史：年轮和结疤上忠实记载着所有奋斗、困苦、疾病、幸福、繁荣、灾年和丰年，承受过的打击与风暴。" title="船模展柜"></div>
+        <div class="hotspot-area hs-sofa" data-text="你的未来将会来到你面前，像只小狗一样躺在脚边。无论你是什么，它都会理解你，爱你。" title="丝绒沙发"></div>
+        <div class="hotspot-area hs-table" data-text="认为人可以学到魔法是个错误的想法。没有人能够懂魔法。人只能根据自己的理性理解魔法，而魔法属于非理性，人无法理解。世界不仅有理性，也有非理性。" title="桃花心木桌"></div>
+        <div class="hotspot-area hs-neon" data-text="我们会为这个世界带来一点儿光，觉得生活可堪忍受。" title="霓虹灯带"></div>
+
+        <!-- Holographic Cake -->
+        <div class="cake-section">
+          <div class="holo-cake-wrap" id="holoCake" role="button" tabindex="0" aria-label="全息生日蛋糕">
+            <div class="holo-cake-inner">
+              <img class="holo-cake-img" src="./cyberpunk-cake.png" alt="全息生日蛋糕">
+              <div class="holo-cake-scan"></div>
+              <div class="holo-cake-grid"></div>
+            </div>
+            <div class="light-cone"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cabin Buttons -->
+      <div class="cabin-bar" id="cabinBar">
+        <button class="cabin-btn" data-cabin="engine">轮机舱</button>
+        <button class="cabin-btn" data-cabin="captain">船长室</button>
+        <button class="cabin-btn" data-cabin="library">图书室</button>
+        <button class="cabin-btn" data-cabin="banquet">宴会厅</button>
+        <button class="cabin-btn" data-cabin="diving">潜水舱</button>
+        <button class="cabin-btn" data-cabin="observatory">观察室</button>
+      </div>
+
+      <!-- Cabin Cards -->
+      <div class="cabin-cards" id="cabinCards">
+        <!-- Engine Room -->
+        <div class="cabin-card" data-cabin="engine">
+          <div class="cabin-img-wrap">
+            <img src="./engine-room.png" alt="轮机舱">
+            <div class="cabin-hotspot hs-e1" data-text="笑是安装在活物上的机械装置，而眼泪是安装在机械装置上的活物，犹如一个机器人出的故障，一个衣冠楚楚的人显出的天性，在人造浮华中冒出的真实。" title="旋转的螺旋桨轴"></div>
+            <div class="cabin-hotspot hs-e2" data-text="我只喜欢这一类人，他们的生活狂放不羁，说起话来热情洋溢，对生活十分苛求，希望拥有一切，他们对平凡的事物不屑一顾，但他们渴望燃烧，像神话中巨型的黄色罗马蜡烛那样燃烧，渴望爆炸，象行星撞击那样在爆炸声中发出蓝色的光，令人惊叹不已。" title="发光的线圈"></div>
+            <div class="cabin-hotspot hs-e3" data-text="在一切温柔到你身上之前，孤独已经将你烧成灰烬。你要学会冷却。" title="巨大的电池组"></div>
+          </div>
+          <div class="cabin-card-body">
+            <h3>轮机舱</h3>
+            <p>蒸汽与电光交织的钢铁心脏，<span class="hs-text" data-text="笑是安装在活物上的机械装置，而眼泪是安装在机械装置上的活物，犹如一个机器人出的故障，一个衣冠楚楚的人显出的天性，在人造浮华中冒出的真实。">旋转的螺旋桨轴</span>在低鸣中将整艘船推入深渊。<span class="hs-text" data-text="我只喜欢这一类人，他们的生活狂放不羁，说起话来热情洋溢，对生活十分苛求，希望拥有一切，他们对平凡的事物不屑一顾，但他们渴望燃烧，像神话中巨型的黄色罗马蜡烛那样燃烧，渴望爆炸，象行星撞击那样在爆炸声中发出蓝色的光，令人惊叹不已。">发光的线圈</span>如深海中的萤火般明灭，而<span class="hs-text" data-text="在一切温柔到你身上之前，孤独已经将你烧成灰烬。你要学会冷却。">巨大的电池组</span>则沉默地蓄积着穿越大洋的力量。</p>
+          </div>
+        </div>
+
+        <!-- Captain's Room -->
+        <div class="cabin-card" data-cabin="captain">
+          <div class="cabin-img-wrap">
+            <img src="./captain-room.png" alt="船长室">
+            <div class="cabin-hotspot hs-c1" data-text="对于我，你是那唯一的乐曲，能让星星在沙丘起舞。" title="管风琴"></div>
+            <div class="cabin-hotspot hs-c2" data-text="理智使我们成为懦夫。顾虑使我们辉煌的生活变得黯淡无光。" title="电子海图桌"></div>
+          </div>
+          <div class="cabin-card-body">
+            <h3>船长室</h3>
+            <p>尼摩船长的私人圣殿，<span class="hs-text" data-text="对于我，你是那唯一的乐曲，能让星星在沙丘起舞。">管风琴</span>的音符与<span class="hs-text" data-text="理智使我们成为懦夫。顾虑使我们辉煌的生活变得黯淡无光。">电子海图桌</span>上的光点共同编织着孤独的航线。深红色天鹅绒窗帘隔绝了外界的一切喧嚣，只留下一个人与整片海洋的对话。</p>
+          </div>
+        </div>
+
+        <!-- Library -->
+        <div class="cabin-card" data-cabin="library">
+          <div class="cabin-img-wrap">
+            <img src="./library.png" alt="图书室">
+            <div class="cabin-hotspot hs-l1" data-text="最好的戏剧也不过是人生的一个缩影；最坏的只要用想像补足一下，也就不会坏到什么地方去。" title="胡桃木书架"></div>
+            <div class="crystal-orb-wrap" id="crystalOrb" role="button" tabindex="0" aria-label="悬浮阅读球">
+              <div class="crystal-orb"></div>
+            </div>
+          </div>
+          <div class="cabin-card-body">
+            <h3>图书室</h3>
+            <p>十二万卷藏书悬浮于<span class="hs-text" data-text="最好的戏剧也不过是人生的一个缩影；最坏的只要用想像补足一下，也就不会坏到什么地方去。">胡桃木书架</span>之间，这里是人类所有已知与未知思想的深海陵墓。羊皮纸与印刷油墨的气息混合着海水的咸味，每一本书都是一艘小型潜水艇，载你驶向不同的时空。</p>
+          </div>
+        </div>
+
+        <!-- Banquet Hall -->
+        <div class="cabin-card" data-cabin="banquet">
+          <div class="cabin-img-wrap">
+            <img src="./banquet-hall.png" alt="宴会厅">
+            <div class="cabin-hotspot hs-b1" data-text="人们恐惧释放和自由，恐惧变得陌生的私人领域，恐惧每一种自由所意味的责任，恐惧经过长久压抑、几乎变得敌对的激情，恐惧自己心中的可能与梦想。" title="豪华餐桌"></div>
+            <div class="cabin-hotspot hs-b2" data-text="你永远也不该放弃那样的姑娘。你一生中只会得到一个这样的，就像在你的一生中只会写出一本伟大的书来。" title="水晶装饰"></div>
+            <div class="cabin-hotspot hs-b3" data-text="第一杯解渴，第二杯令人愉悦，第三杯是享受，第四杯就是疯狂。" title="银器"></div>
+            <div class="cabin-hotspot hs-b4" data-text="人们看见的都是主观想看的，而绝对不看与现实吻合的东西，人们直到咽气前都是胆小鬼，我跟您说句掏心窝的话，简单地说，人类最像老鼠。" title="瓷器"></div>
+            <div class="cabin-hotspot hs-b5" data-text="复杂世界里，一个就够了。" title="全息菜单"></div>
+          </div>
+          <div class="cabin-card-body">
+            <h3>宴会厅</h3>
+            <p><span class="hs-text" data-text="人们恐惧释放和自由，恐惧变得陌生的私人领域，恐惧每一种自由所意味的责任，恐惧经过长久压抑、几乎变得敌对的激情，恐惧自己心中的可能与梦想。">豪华餐桌</span>上，海底打捞的珍馐陈列于<span class="hs-text" data-text="第一杯解渴，第二杯令人愉悦，第三杯是享受，第四杯就是疯狂。">银器</span>与<span class="hs-text" data-text="人们看见的都是主观想看的，而绝对不看与现实吻合的东西，人们直到咽气前都是胆小鬼，我跟您说句掏心窝的话，简单地说，人类最像老鼠。">瓷器</span>之上。<span class="hs-text" data-text="你永远也不该放弃那样的姑娘。你一生中只会得到一个这样的，就像在你的一生中只会写出一本伟大的书来。">水晶装饰</span>在幽暗中闪烁，<span class="hs-text" data-text="复杂世界里，一个就够了。">全息菜单</span>缓缓旋转，盛宴永不落幕。</p>
+          </div>
+        </div>
+
+        <!-- Diving Chamber -->
+        <div class="cabin-card" data-cabin="diving">
+          <div class="cabin-img-wrap">
+            <img src="./diving-chamber.png" alt="潜水舱">
+            <div class="cabin-hotspot hs-d1" data-text="生活应该像一件衣服：外面美丽，里面温暖。" title="压力服挂架"></div>
+            <div class="cabin-hotspot hs-d2" data-text="人人都会犯错，除非那错误是致命的，否则就并不重要。" title="圆形密封门"></div>
+            <div class="cabin-hotspot hs-d3" data-text="我是不能被照亮的光室，我的焦虑是荒山上的一束火花，我的爱是一座绿色灯塔。" title="透明的圆形观察窗"></div>
+          </div>
+          <div class="cabin-card-body">
+            <h3>潜水舱</h3>
+            <p>厚重的<span class="hs-text" data-text="人人都会犯错，除非那错误是致命的，否则就并不重要。">圆形密封门</span>后，<span class="hs-text" data-text="生活应该像一件衣服：外面美丽，里面温暖。">压力服挂架</span>如幽灵般悬挂，等待着下一次与深海巨兽的邂逅。<span class="hs-text" data-text="我是不能被照亮的光室，我的焦虑是荒山上的一束火花，我的爱是一座绿色灯塔。">透明的圆形观察窗</span>外，黑暗是无尽的。</p>
+          </div>
+        </div>
+
+        <!-- Observatory -->
+        <div class="cabin-card" data-cabin="observatory">
+          <div class="cabin-img-wrap">
+            <img src="./observatory.png" alt="观察室">
+            <div class="cabin-hotspot hs-o1" data-text="无聊是个好东西，只有无聊才能让人享受现在。" title="躺椅"></div>
+            <div class="cabin-hotspot hs-o2" data-text="自然偏爱小的错误，没有这些小错，遗传变异是不可能完成的，但人类却不喜欢错误。" title="望远镜状控制器"></div>
+            <div class="cabin-hotspot hs-o3" data-text="野火在远方，远方在你琥珀色的眼睛里。" title="巨大的弧形玻璃窗"></div>
+          </div>
+          <div class="cabin-card-body">
+            <h3>观察室</h3>
+            <p><span class="hs-text" data-text="无聊是个好东西，只有无聊才能让人享受现在。">躺椅</span>上的视角是整艘船最接近永恒的位置。<span class="hs-text" data-text="自然偏爱小的错误，没有这些小错，遗传变异是不可能完成的，但人类却不喜欢错误。">望远镜状控制器</span>静默地指向<span class="hs-text" data-text="野火在远方，远方在你琥珀色的眼睛里。">巨大的弧形玻璃窗</span>外那无边的漆黑与偶尔闪过的磷光。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== Cake Modal ========== -->
+  <div class="modal-overlay" id="cakeModal">
+    <div class="modal-content">
+      <div class="modal-img-wrap">
+        <img src="./habble.jpg" alt="Galaxy Cluster Abell 2744">
+        <div class="modal-img-caption">
+          <h4>What did Hubble look at on your birthday?</h4>
+        </div>
+      </div>
+      <div class="modal-body">
+        <p>On May 20 in 2013
+Galaxy Cluster Abell 2744
+
+Located 3.5 billion light-years away, Abell 2744 contains several hundred galaxies and might be a pile-up of at least four smaller galaxy clusters. Abell 2744's strong gravitational field acts as a lens, brightening and magnifying the light of nearly 3,000 distant background galaxies.</p>
+      </div>
+      <button class="modal-close" id="modalClose">关闭</button>
+    </div>
+  </div>
+
+  <!-- ========== Firework Show ========== -->
+  <div class="firework-show" id="fireworkShow">
+    <img src="./firework-sky.png" alt="烟花绽放">
+  </div>
+
+  <!-- ========== Floating Text Overlay ========== -->
+  <div class="float-text-overlay" id="floatTextOverlay">
+    <div class="float-text-box">
+      <button class="float-text-close" id="floatTextClose">&times;</button>
+      <p>如果你沿着80号公路一侧开车时观看随便哪颗星星，它的寿命可能有几亿年，也许就在你观看时，那颗星星已经死了几亿年，观看人丝毫不会发觉。那可能是颗活星，也可能是死星。这事没什么意思，因为你夜间看到的那些星星，是生活在表象王国里的。它们是表面现象，同样是表面现象的还有梦境。因此，那位由于汽车爆胎而站在80号公路上的游客，不知道自己看见的浩渺夜空上的东西究竟是星星，还是自己在做梦。他说：在某种程度上，这位停车的游客也是梦境的一部分，是从另外的梦境分离出来的梦境，如同水滴从浪花里分离出来一样。</p>
+    </div>
+  </div>
+
+  <!-- ========== Toast Container ========== -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    /* ========== Dive Animation ========== */
+    const diveScreen = document.getElementById('diveScreen');
+    const depthHud = document.getElementById('depthHud');
+    let depth = 0;
+    const maxDepth = 20000;
+    const diveDuration = 4500;
+    const depthInterval = setInterval(() => {
+      depth += Math.floor(maxDepth / (diveDuration / 50));
+      if (depth >= maxDepth) {
+        depth = maxDepth;
+        clearInterval(depthInterval);
+      }
+      depthHud.textContent = depth.toLocaleString() + ' m';
+    }, 50);
+
+    // Bubbles
+    for (let i = 0; i < 55; i++) {
+      const b = document.createElement('div');
+      b.className = 'bubble';
+      const size = Math.random() * 14 + 3;
+      b.style.width = size + 'px';
+      b.style.height = size + 'px';
+      b.style.left = Math.random() * 100 + '%';
+      b.style.animationDuration = (Math.random() * 3 + 2.5) + 's';
+      b.style.animationDelay = Math.random() * 4 + 's';
+      diveScreen.appendChild(b);
+    }
+
+    // Fish
+    for (let i = 0; i < 7; i++) {
+      const f = document.createElement('div');
+      f.className = 'fish';
+      f.style.top = (Math.random() * 70 + 15) + '%';
+      f.style.animationDuration = (Math.random() * 3 + 3) + 's';
+      f.style.animationDelay = Math.random() * 3 + 's';
+      diveScreen.appendChild(f);
+    }
+
+    setTimeout(() => {
+      diveScreen.classList.add('hide');
+      setTimeout(() => {
+        diveScreen.style.display = 'none';
+      }, 1200);
+    }, diveDuration);
+
+    /* ========== Toast System ========== */
+    const toastContainer = document.getElementById('toastContainer');
+    function showToast(text) {
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.textContent = text;
+      toastContainer.appendChild(toast);
+      toast.offsetHeight;
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 450);
+      }, 3800);
+    }
+
+    // Bind all hotspots (living room + cabin images + text)
+    document.querySelectorAll('.hotspot-area[data-text], .cabin-hotspot[data-text], .hs-text[data-text]').forEach(el => {
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        showToast(el.dataset.text);
+      });
+    });
+
+    /* ========== Cabin Switching ========== */
+    const cabinBtns = document.querySelectorAll('.cabin-btn');
+    const cabinCards = document.querySelectorAll('.cabin-card');
+
+    cabinBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.cabin;
+        cabinBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        cabinCards.forEach(c => c.classList.remove('active'));
+        const card = document.querySelector(`.cabin-card[data-cabin="${target}"]`);
+        if (card) card.classList.add('active');
+      });
+    });
+
+    /* ========== Cake Modal ========== */
+    const holoCake = document.getElementById('holoCake');
+    const cakeModal = document.getElementById('cakeModal');
+    const modalClose = document.getElementById('modalClose');
+
+    function openModal() {
+      cakeModal.classList.add('show');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeModal() {
+      cakeModal.classList.remove('show');
+      document.body.style.overflow = '';
+    }
+
+    holoCake.addEventListener('click', openModal);
+    holoCake.addEventListener('keydown', (e) => { if (e.key === 'Enter') openModal(); });
+    modalClose.addEventListener('click', closeModal);
+    cakeModal.addEventListener('click', (e) => { if (e.target === cakeModal) closeModal(); });
+
+    /* ========== Crystal Orb → Firework → Text ========== */
+    const crystalOrb = document.getElementById('crystalOrb');
+    const fireworkShow = document.getElementById('fireworkShow');
+    const floatTextOverlay = document.getElementById('floatTextOverlay');
+    const floatTextClose = document.getElementById('floatTextClose');
+
+    crystalOrb.addEventListener('click', () => {
+      // Show firework image
+      fireworkShow.classList.add('show');
+      document.body.style.overflow = 'hidden';
+
+      // After 3.5s, switch to text
+      setTimeout(() => {
+        fireworkShow.classList.remove('show');
+        floatTextOverlay.classList.add('show');
+      }, 3500);
+    });
+
+    function closeFloatText() {
+      floatTextOverlay.classList.remove('show');
+      fireworkShow.classList.remove('show');
+      document.body.style.overflow = '';
+    }
+    floatTextClose.addEventListener('click', closeFloatText);
+    floatTextOverlay.addEventListener('click', (e) => { if (e.target === floatTextOverlay) closeFloatText(); });
+
+    /* ========== Keyboard accessibility ========== */
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeModal();
+        closeFloatText();
+      }
+    });
+  </script>
+</body>
+</html>
